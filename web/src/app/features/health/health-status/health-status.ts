@@ -12,8 +12,8 @@ import { Button } from 'primeng/button';
 import { Card } from 'primeng/card';
 import { Tag } from 'primeng/tag';
 
-import { ApiName, ApiStatus } from './api-health';
-import { HealthApi } from './health-api';
+import { ApiName, ApiStatus } from './api/api-health';
+import { HealthApi } from './api/health-api';
 
 interface ApiCard {
   readonly name: ApiName;

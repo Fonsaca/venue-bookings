@@ -31,10 +31,19 @@ public sealed class StartupConfigurationTests
         services.GetRequiredService<IStartupValidator>().Validate();
     }
 
+    [Fact]
+    public void Api_refuses_to_start_without_a_database_connection_string()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => BuildServices("ConnectionStrings:VenueBookings", ""));
+
+        Assert.Contains("ConnectionStrings:VenueBookings is required", error.Message, StringComparison.Ordinal);
+    }
+
     private static ServiceProvider BuildServices(string? key = null, string? value = null)
     {
         var settings = new Dictionary<string, string?>
         {
+            ["ConnectionStrings:VenueBookings"] = "Host=unused-in-unit-tests",
             ["Jwt:SigningKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)),
             ["Jwt:Issuer"] = "venue-bookings-identity",
             ["Jwt:Audience"] = "venue-bookings",

@@ -28,7 +28,8 @@ context, rules and acceptance criteria are in `README.md`.
 - Each project registers its services in its own `DependencyInjection` class; `Program.cs` only composes.
 - Test first for every rule; unit tests (`tests/unit/`) with fakes and builders, integration tests
   (`tests/integration/`) only where the database matters.
-- Angular: plain CSS (no SCSS), one folder per feature under `src/app/features/`, every feature lazy-loaded.
+- Angular: plain CSS (no SCSS), one folder per feature under `src/app/features/` (shared pieces in
+  `src/app/core/`), every feature lazy-loaded, and each component/service/guard in its own folder.
 - Zero comments by default; one-line *why* only when counter-intuitive.
 - Warnings are errors; package versions only in `Directory.Packages.props`.
 - No secrets in versioned files; configuration is validated at start.

@@ -14,6 +14,7 @@
     <Project Path="tests/unit/VenueBookings.Application.Tests/VenueBookings.Application.Tests.csproj" />
     <Project Path="tests/unit/VenueBookings.Identity.Api.Tests/VenueBookings.Identity.Api.Tests.csproj" />
     <Project Path="tests/unit/VenueBookings.Bookings.Api.Tests/VenueBookings.Bookings.Api.Tests.csproj" />
+    <Project Path="tests/unit/VenueBookings.TestSupport/VenueBookings.TestSupport.csproj" />
   </Folder>
   <Folder Name="/tests/integration/">
     <Project Path="tests/integration/VenueBookings.Integration.Tests/VenueBookings.Integration.Tests.csproj" />

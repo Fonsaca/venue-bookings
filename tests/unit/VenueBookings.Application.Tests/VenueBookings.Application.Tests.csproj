@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\VenueBookings.Application\VenueBookings.Application.csproj" />
+    <ProjectReference Include="..\VenueBookings.TestSupport\VenueBookings.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

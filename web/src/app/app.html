@@ -1,6 +1,19 @@
 <header class="app-header">
-  <fa-icon [icon]="logo" class="app-header__logo" />
-  <span class="app-header__title">Venue Bookings</span>
+  <a routerLink="/" class="app-header__brand">
+    <fa-icon [icon]="logo" class="app-header__logo" />
+    <span class="app-header__title">Venue Bookings</span>
+  </a>
+
+  @if (currentUser(); as user) {
+    <div class="app-header__session">
+      <span class="app-header__user" data-testid="current-user">{{ user.name }}</span>
+      <p-button label="Log out" severity="contrast" size="small" (onClick)="logOut()">
+        <ng-template #icon>
+          <fa-icon [icon]="logOutIcon" />
+        </ng-template>
+      </p-button>
+    </div>
+  }
 </header>
 
 <main class="app-main">

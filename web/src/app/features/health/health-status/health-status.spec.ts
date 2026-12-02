@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject } from 'rxjs';
 
-import { ApiHealth, ApiName, ApiStatus } from './api-health';
-import { HealthApi } from './health-api';
+import { ApiHealth, ApiName, ApiStatus } from './api/api-health';
+import { HealthApi } from './api/health-api';
 import { HealthStatus } from './health-status';
 
 class FakeHealthApi {

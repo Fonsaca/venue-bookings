@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VenueBookings.Application\VenueBookings.Application.csproj" />
+    <ProjectReference Include="..\VenueBookings.Infrastructure\VenueBookings.Infrastructure.csproj" />
     <ProjectReference Include="..\VenueBookings.Infrastructure.Database\VenueBookings.Infrastructure.Database.csproj" />
   </ItemGroup>
 

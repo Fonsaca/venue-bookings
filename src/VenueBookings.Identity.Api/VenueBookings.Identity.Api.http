@@ -1,11 +1,77 @@
 # Identity API — run it (F5 in Visual Studio, or `dotnet run --project src/VenueBookings.Identity.Api`) and send each request.
 # Through Docker the same API answers on the same port (docker compose up).
+# The demo coordinators (ava@venue.test, ben@venue.test, password Venue-demo-2026) are created by DbSetup.
 
 @baseUrl = http://localhost:5101
 
 ### Health — anonymous, 200
 GET {{baseUrl}}/api/identity/health
 Accept: application/json
+
+### Log in as a demo coordinator — 200 with token, expiresAt and user
+# @name login
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+
+{
+  "email": "ava@venue.test",
+  "password": "Venue-demo-2026"
+}
+
+### Current user — 200 with the token from the login above (empty body if the account no longer exists)
+GET {{baseUrl}}/api/users/me
+Authorization: Bearer {{login.response.body.token}}
+
+### Current user without a token — 401
+GET {{baseUrl}}/api/users/me
+
+### Log in with a wrong password — 401 "Invalid email or password."
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+
+{
+  "email": "ava@venue.test",
+  "password": "wrong-password"
+}
+
+### Log in with empty fields — 400, "required" on each field
+POST {{baseUrl}}/api/sessions
+Content-Type: application/json
+
+{
+  "email": "",
+  "password": ""
+}
+
+### Register a new coordinator — 201 with a session (change the email to run it again)
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Chloe Diaz",
+  "email": "chloe@venue.test",
+  "password": "Chloe-demo-2026"
+}
+
+### Register with an email already registered — 400 on the email field
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Ava Again",
+  "email": "AVA@venue.test",
+  "password": "Venue-demo-2026"
+}
+
+### Register with every field invalid — 400 with one entry per field
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "a@b",
+  "password": "short"
+}
 
 ### OpenAPI document (Development only)
 GET {{baseUrl}}/openapi/v1.json

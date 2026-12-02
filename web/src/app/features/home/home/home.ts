@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { HealthStatus } from './health-status';
+import { HealthStatus } from '../../health/health-status/health-status';
 
 @Component({
   selector: 'app-home',

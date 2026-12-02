@@ -11,7 +11,10 @@ export class HealthApi {
 
   check(api: ApiName): Observable<ApiHealth> {
     return this.http.get<HealthResponse>(`/api/${api}/health`).pipe(
-      map((response): ApiHealth => ({ api, status: response.status === 'Healthy' ? 'up' : 'down' })),
+      map((response): ApiHealth => ({
+        api,
+        status: response.status === 'Healthy' ? 'up' : 'down',
+      })),
       catchError(() => of<ApiHealth>({ api, status: 'down' })),
     );
   }

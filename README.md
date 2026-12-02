@@ -6,8 +6,8 @@ first lead to the finished event. The app refuses double bookings and events lar
 Built as the technical test for **BallastLane**: a small full-stack app (.NET Web APIs + Angular) that is
 presented live and then code-reviewed.
 
-> **Status — delivery 1 of 3:** architecture, hello page running on Docker, docs and test harness.
-> Login (`f01-login`) and bookings (`f02-booking`) come next; see [Deliveries](#deliveries).
+> **Status — delivery 2 of 3:** architecture on Docker plus coordinator accounts: register, log in,
+> 60-minute session, log out. Bookings (`f02-booking`) come next; see [Deliveries](#deliveries).
 
 ## Contents
 
@@ -201,9 +201,17 @@ and the APIs = adapters around it. Details and the reasons behind each choice:
 
    | URL | What |
    |---|---|
-   | http://localhost:8080 | The app (hello page in delivery 1: status of both APIs) |
+   | http://localhost:8080 | The app: log in, or create an account |
+   | http://localhost:8080/status | Status of both APIs |
    | http://localhost:5101/scalar | Identity API reference (Scalar) |
    | http://localhost:5102/scalar | Bookings API reference (Scalar) |
+
+   The first run seeds two demo coordinators, both with the password `Venue-demo-2026`:
+
+   | Name | Email |
+   |---|---|
+   | Ava Collins | `ava@venue.test` |
+   | Ben Carter | `ben@venue.test` |
 
 `docker compose down -v` stops everything and drops the database. Postgres listens on `localhost:5432`
 (change `POSTGRES_PORT` in `.env` if that port is taken).
@@ -244,6 +252,8 @@ Set up and run this repository locally, then verify it. Read CLAUDE.md and READM
    - GET http://localhost:8080/api/identity/health and http://localhost:8080/api/bookings/health
      both return status "Healthy";
    - http://localhost:8080 loads the app;
+   - POST http://localhost:8080/api/sessions with {"email":"ava@venue.test","password":"Venue-demo-2026"}
+     returns 200 with a token (demo coordinator seeded by db-setup);
    - http://localhost:5101/scalar and http://localhost:5102/scalar open.
 Do not change any file in the repository, do not commit and do not push.
 Finish with a short report: what ran, what passed, and anything I need to do.
@@ -280,18 +290,29 @@ the point (migrations, repositories, row locks); **Angular specs** with mocked H
   (REST Client): [`Identity.Api.http`](src/VenueBookings.Identity.Api/VenueBookings.Identity.Api.http),
   [`Bookings.Api.http`](src/VenueBookings.Bookings.Api/VenueBookings.Bookings.Api.http).
 
-| Endpoint | Auth | Delivery |
-|---|---|---|
-| `GET /api/identity/health` | anonymous | 1 |
-| `GET /api/bookings/health` | anonymous | 1 |
+| Endpoint | Auth | Answers | Delivery |
+|---|---|---|---|
+| `GET /api/identity/health` | anonymous | 200 | 1 |
+| `GET /api/bookings/health` | anonymous | 200 | 1 |
+| `POST /api/users` — register `{ name, email, password }` | anonymous | 201 session · 400 per field (duplicate email included) | 2 |
+| `POST /api/sessions` — log in `{ email, password }` | anonymous | 200 session · 400 "required" · 401 "Invalid email or password." | 2 |
+| `GET /api/users/me` | Bearer | 200 user (empty body if the account no longer exists) · 401 | 2 |
+
+Every endpoint requires a valid token unless it is marked anonymous (health, register, log in, and the
+OpenAPI/Scalar pages in Development).
+
+A session is `{ token, expiresAt, user: { id, name, email } }`. The token is a JWT (HS256) valid for 60
+minutes, never renewed; both APIs validate it with no clock tolerance. The Angular app keeps it in
+`localStorage`, sends it as `Authorization: Bearer` to `/api/*` only, and goes back to login when it
+expires, when an API answers 401, or on Log out.
 
 ## Repository layout
 
 ```
 src/            .NET projects (Domain, Application, Infrastructure, Infrastructure.Database, two APIs, DbSetup)
-tests/unit/         one unit test project per layer (mocked data, no Docker)
+tests/unit/         one unit test project per layer (mocked data, no Docker) + TestSupport (shared fakes, builders)
 tests/integration/  Integration.Tests (real PostgreSQL in Testcontainers)
-web/            Angular 21 app (src/app/features/<feature>, lazy-loaded routes), Dockerfile, nginx.conf
+web/            Angular 21 app (src/app/core for session/HTTP, src/app/features/<feature> lazy-loaded; one folder per component or service), Dockerfile, nginx.conf
 harness/        architecture, conventions, best practices, testing, workflow, glossary, decision records
 .github/        CI workflow
 CLAUDE.md       entry point for AI coding agents working on this repo
@@ -304,7 +325,7 @@ test.ps1/.sh    one command for every test
 | # | Branch | Scope | Status |
 |---|---|---|---|
 | 1 | `main` | Architecture, hello page on Docker, README, harness, CLAUDE.md, CI, test scripts | done |
-| 2 | `f01-login` | Register, login, JWT, Angular auth (guard, interceptor, Log out), demo coordinators | next |
-| 3 | `f02-booking` | Bookings CRUD, statuses, double-booking and capacity rules, list and day view, seed, GenAI section | planned |
+| 2 | `f01-login` | Register, login, JWT, Angular auth (guard, interceptor, Log out), demo coordinators | in review |
+| 3 | `f02-booking` | Bookings CRUD, statuses, double-booking and capacity rules, list and day view, seed, GenAI section | next |
 
 Each delivery closes with a pull request to `main`. Workflow: [`harness/workflow.md`](harness/workflow.md).

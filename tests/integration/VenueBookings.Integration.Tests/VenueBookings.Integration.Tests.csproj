@@ -1,9 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
     <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\src\VenueBookings.DbSetup\VenueBookings.DbSetup.csproj" Aliases="DbSetup" />
+    <ProjectReference Include="..\..\..\src\VenueBookings.Identity.Api\VenueBookings.Identity.Api.csproj" />
     <ProjectReference Include="..\..\..\src\VenueBookings.Infrastructure.Database\VenueBookings.Infrastructure.Database.csproj" />
   </ItemGroup>
 
