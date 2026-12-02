@@ -1,0 +1,11 @@
+# Identity API — run it (F5 in Visual Studio, or `dotnet run --project src/VenueBookings.Identity.Api`) and send each request.
+# Through Docker the same API answers on the same port (docker compose up).
+
+@baseUrl = http://localhost:5101
+
+### Health — anonymous, 200
+GET {{baseUrl}}/api/identity/health
+Accept: application/json
+
+### OpenAPI document (Development only)
+GET {{baseUrl}}/openapi/v1.json

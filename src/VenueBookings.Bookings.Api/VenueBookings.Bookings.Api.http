@@ -1,0 +1,11 @@
+# Bookings API — run it (F5 in Visual Studio, or `dotnet run --project src/VenueBookings.Bookings.Api`) and send each request.
+# Through Docker the same API answers on the same port (docker compose up).
+
+@baseUrl = http://localhost:5102
+
+### Health — anonymous, 200
+GET {{baseUrl}}/api/bookings/health
+Accept: application/json
+
+### OpenAPI document (Development only)
+GET {{baseUrl}}/openapi/v1.json

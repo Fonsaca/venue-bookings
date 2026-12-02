@@ -1,0 +1,41 @@
+<section class="health">
+  <div class="health__header">
+    <h2>Service status</h2>
+    <p-button label="Check again" severity="secondary" [outlined]="true" (onClick)="refresh()">
+      <ng-template #icon>
+        <fa-icon [icon]="icons.refresh" />
+      </ng-template>
+    </p-button>
+  </div>
+
+  <div class="health__cards">
+    @for (api of apis; track api.name) {
+      <p-card styleClass="health__card" [attr.data-api]="api.name">
+        <div class="health__card-body">
+          <fa-icon [icon]="icons.server" class="health__server-icon" />
+          <div class="health__text">
+            <h3>{{ api.title }}</h3>
+            <p>{{ api.purpose }}</p>
+          </div>
+          @switch (statuses()[api.name]) {
+            @case ('up') {
+              <p-tag severity="success" value="Up">
+                <fa-icon [icon]="icons.up" class="health__tag-icon" />
+              </p-tag>
+            }
+            @case ('down') {
+              <p-tag severity="danger" value="Down">
+                <fa-icon [icon]="icons.down" class="health__tag-icon" />
+              </p-tag>
+            }
+            @default {
+              <p-tag severity="secondary" value="Checking">
+                <fa-icon [icon]="icons.checking" animation="spin" class="health__tag-icon" />
+              </p-tag>
+            }
+          }
+        </div>
+      </p-card>
+    }
+  </div>
+</section>

@@ -1,0 +1,30 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/VenueBookings.Domain/VenueBookings.Domain.csproj" />
+    <Project Path="src/VenueBookings.Application/VenueBookings.Application.csproj" />
+    <Project Path="src/VenueBookings.Infrastructure/VenueBookings.Infrastructure.csproj" />
+    <Project Path="src/VenueBookings.Infrastructure.Database/VenueBookings.Infrastructure.Database.csproj" />
+    <Project Path="src/VenueBookings.Identity.Api/VenueBookings.Identity.Api.csproj" />
+    <Project Path="src/VenueBookings.Bookings.Api/VenueBookings.Bookings.Api.csproj" />
+    <Project Path="src/VenueBookings.DbSetup/VenueBookings.DbSetup.csproj" />
+  </Folder>
+  <Folder Name="/tests/" />
+  <Folder Name="/tests/unit/">
+    <Project Path="tests/unit/VenueBookings.Domain.Tests/VenueBookings.Domain.Tests.csproj" />
+    <Project Path="tests/unit/VenueBookings.Application.Tests/VenueBookings.Application.Tests.csproj" />
+    <Project Path="tests/unit/VenueBookings.Identity.Api.Tests/VenueBookings.Identity.Api.Tests.csproj" />
+    <Project Path="tests/unit/VenueBookings.Bookings.Api.Tests/VenueBookings.Bookings.Api.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tests/integration/">
+    <Project Path="tests/integration/VenueBookings.Integration.Tests/VenueBookings.Integration.Tests.csproj" />
+  </Folder>
+  <Folder Name="/solution items/">
+    <File Path=".editorconfig" />
+    <File Path="CLAUDE.md" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="README.md" />
+    <File Path="docker-compose.yml" />
+    <File Path="global.json" />
+  </Folder>
+</Solution>

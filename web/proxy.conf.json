@@ -1,0 +1,7 @@
+{
+  "/api/identity": { "target": "http://localhost:5101", "secure": false },
+  "/api/users": { "target": "http://localhost:5101", "secure": false },
+  "/api/sessions": { "target": "http://localhost:5101", "secure": false },
+  "/api/bookings": { "target": "http://localhost:5102", "secure": false },
+  "/api/rooms": { "target": "http://localhost:5102", "secure": false }
+}

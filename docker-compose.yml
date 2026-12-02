@@ -1,0 +1,70 @@
+name: venue-bookings
+
+x-database-connection: &database-connection
+  ConnectionStrings__VenueBookings: Host=postgres;Database=venue_bookings;Username=venue_bookings;Password=${POSTGRES_PASSWORD:?Run setup.ps1 or setup.sh first};Gss Encryption Mode=Disable
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: venue_bookings
+      POSTGRES_USER: venue_bookings
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run setup.ps1 or setup.sh first}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U venue_bookings -d venue_bookings"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  db-setup:
+    build:
+      context: .
+      dockerfile: src/VenueBookings.DbSetup/Dockerfile
+    environment:
+      <<: *database-connection
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  identity-api:
+    build:
+      context: .
+      dockerfile: src/VenueBookings.Identity.Api/Dockerfile
+    environment:
+      <<: *database-connection
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Run setup.ps1 or setup.sh first}
+    ports:
+      - "5101:8080"
+    depends_on:
+      db-setup:
+        condition: service_completed_successfully
+
+  bookings-api:
+    build:
+      context: .
+      dockerfile: src/VenueBookings.Bookings.Api/Dockerfile
+    environment:
+      <<: *database-connection
+      ASPNETCORE_ENVIRONMENT: Development
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:?Run setup.ps1 or setup.sh first}
+    ports:
+      - "5102:8080"
+    depends_on:
+      db-setup:
+        condition: service_completed_successfully
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      - identity-api
+      - bookings-api
+
+volumes:
+  postgres-data:

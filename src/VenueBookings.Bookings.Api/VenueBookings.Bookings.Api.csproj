@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <UserSecretsId>venue-bookings-bookings-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Scalar.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VenueBookings.Application\VenueBookings.Application.csproj" />
+    <ProjectReference Include="..\VenueBookings.Infrastructure\VenueBookings.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

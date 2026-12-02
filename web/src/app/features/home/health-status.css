@@ -1,0 +1,46 @@
+.health__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.health__header h2 {
+  margin: 0;
+}
+
+.health__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.health__card-body {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.health__server-icon {
+  font-size: 1.75rem;
+  color: var(--p-primary-color);
+}
+
+.health__text {
+  flex: 1;
+}
+
+.health__text h3,
+.health__text p {
+  margin: 0;
+}
+
+.health__text p {
+  color: var(--p-text-muted-color);
+  font-size: 0.875rem;
+}
+
+.health__tag-icon {
+  margin-right: 0.35rem;
+}
