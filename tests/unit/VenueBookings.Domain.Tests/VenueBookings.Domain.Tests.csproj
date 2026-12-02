@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\VenueBookings.Domain\VenueBookings.Domain.csproj" />
+    <ProjectReference Include="..\VenueBookings.TestSupport\VenueBookings.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using VenueBookings.Domain.Users;
+using VenueBookings.Infrastructure.Database.Users;
 
 namespace VenueBookings.Infrastructure.Database;
 
@@ -17,6 +19,7 @@ public static class DependencyInjection
         }
 
         services.AddDbContext<VenueBookingsDbContext>(options => options.UseVenueBookingsDatabase(connectionString));
+        services.AddScoped<IUserRepository, UserRepository>();
         return services;
     }
 }
