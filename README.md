@@ -200,13 +200,13 @@ and the APIs = adapters around it. Details and the reasons behind each choice:
    | http://localhost:5101/scalar | Identity API reference (Scalar) |
    | http://localhost:5102/scalar | Bookings API reference (Scalar) |
 
-   The first run seeds the three rooms, two demo coordinators (both with the password `Venue-demo-2026`)
-   and ten bookings split between them, in every status, with dates relative to the day you run it:
+   The first run seeds the three rooms, two demo coordinators and ten bookings split between them, in
+   every status, with dates relative to the day you run it:
 
-   | Name | Email |
-   |---|---|
-   | Ava Collins | `ava@venue.test` |
-   | Ben Carter | `ben@venue.test` |
+   | Name | Email | Password |
+   |---|---|---|
+   | Ava Collins | `ava@venue.test` | `Venue-demo-2026` |
+   | Ben Carter | `ben@venue.test` | `Venue-demo-2026` |
 
    Log in as Ava, then as Ben, to see how each one sees the other's bookings.
 
