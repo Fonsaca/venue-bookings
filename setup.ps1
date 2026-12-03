@@ -31,8 +31,8 @@ Write-Host '.env is ready (git-ignored).'
 
 $connectionString = "Host=localhost;Port=$($values['POSTGRES_PORT']);Database=venue_bookings;Username=venue_bookings;Password=$($values['POSTGRES_PASSWORD'])"
 foreach ($api in 'VenueBookings.Identity.Api', 'VenueBookings.Bookings.Api') {
-    dotnet user-secrets set 'Jwt:SigningKey' $values['JWT_SIGNING_KEY'] --project "src/$api" | Out-Null
-    dotnet user-secrets set 'ConnectionStrings:VenueBookings' $connectionString --project "src/$api" | Out-Null
+    dotnet user-secrets set 'Jwt:SigningKey' $values['JWT_SIGNING_KEY'] --project "backend/src/$api" | Out-Null
+    dotnet user-secrets set 'ConnectionStrings:VenueBookings' $connectionString --project "backend/src/$api" | Out-Null
 }
-dotnet user-secrets set 'ConnectionStrings:VenueBookings' $connectionString --project 'src/VenueBookings.DbSetup' | Out-Null
+dotnet user-secrets set 'ConnectionStrings:VenueBookings' $connectionString --project 'backend/src/VenueBookings.DbSetup' | Out-Null
 Write-Host 'User-secrets set for both APIs and DbSetup.'

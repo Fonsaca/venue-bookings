@@ -3,16 +3,10 @@
 Event bookings for a single venue: coordinators record and track bookings for the venue's rooms, from the
 first lead to the finished event. The app refuses double bookings and events larger than the room.
 
-Built as the technical test for **BallastLane**: a small full-stack app (.NET Web APIs + Angular) that is
-presented live and then code-reviewed.
-
-> **Status — delivery 3 of 3 in review:** coordinator accounts plus bookings: list with filters, day view,
-> create, edit, status flow, cancel and delete, with the double-booking and capacity rules enforced by the
-> domain. See [Deliveries](#deliveries).
+A small full-stack app: .NET Web APIs, PostgreSQL and Angular.
 
 ## Contents
 
-- [Context](#context)
 - [User story](#user-story)
 - [Business context](#business-context)
 - [Requirements](#requirements)
@@ -22,19 +16,6 @@ presented live and then code-reviewed.
 - [Using the app](#using-the-app)
 - [How to test](#how-to-test)
 - [API documentation](#api-documentation)
-- [Repository layout](#repository-layout)
-- [Deliveries](#deliveries)
-
-## Context
-
-**The company.** BallastLane is a Boston-based custom software firm with nearshore teams. It builds and
-augments products for FinTech, InsurTech, HealthTech, real estate, building tech and **hospitality**
-clients, with workflow automation and AI as recurring themes.
-
-**The domain.** The app mirrors their hospitality work: venue sales and event management, where a missed
-double booking or an oversized event is caught only when the client shows up. One record type (booking)
-plus users keeps the scope inside the brief while giving the business layer real rules to prove with tests:
-no overlapping holds on a room, capacity, time rules and a status flow.
 
 ## User story
 
@@ -125,7 +106,7 @@ confirmation, login lockout, notifications, paging, cloud deployment.
 |---|---|
 | Backend | .NET 10, ASP.NET Core minimal APIs, OpenAPI + [Scalar](https://scalar.com) |
 | Data | PostgreSQL 17, EF Core 10 (Npgsql), snake_case naming, migrations in the repo |
-| Auth (delivery 2) | JWT (HS256, 60 min) issued by the Identity API, validated by both APIs |
+| Auth | JWT (HS256, 60 min) issued by the Identity API, validated by both APIs |
 | Frontend | Angular 21 (LTS line), standalone components, signals, PrimeNG 21 (Aura theme), Font Awesome Free |
 | Tests | xUnit v3 on Microsoft Testing Platform, WebApplicationFactory, Testcontainers; Vitest for Angular |
 | Runtime | Docker Compose: Postgres, DbSetup, two APIs, nginx serving the Angular build and proxying `/api` |
@@ -136,21 +117,32 @@ confirmation, login lockout, notifications, paging, cloud deployment.
 Hexagonal (ports and adapters) with a DDD core. Dependencies point inward, to the Domain.
 
 ```mermaid
-flowchart LR
-    Browser -->|http://localhost:8080| Nginx[nginx + Angular build]
-    Nginx -->|/api/identity, /api/users, /api/sessions| IdentityApi[Identity API]
-    Nginx -->|/api/bookings, /api/rooms| BookingsApi[Bookings API]
-    IdentityApi --> Application
-    BookingsApi --> Application
-    DbSetup --> Application
-    Application --> Domain
-    IdentityApi --> Infrastructure
-    BookingsApi --> Infrastructure
-    IdentityApi --> Database[Infrastructure.Database]
-    BookingsApi --> Database
-    DbSetup --> Database
-    Infrastructure --> Domain
+flowchart TB
+    Browser([Browser]) --> Web["nginx + Angular build<br/>localhost:8080"]
+    Web -->|"/api/users, /api/sessions"| IdentityApi
+    Web -->|"/api/rooms, /api/bookings"| BookingsApi
+
+    subgraph Roots["Composition roots"]
+        IdentityApi[Identity API]
+        BookingsApi[Bookings API]
+        DbSetup[DbSetup]
+    end
+
+    subgraph Adapters
+        Infrastructure[Infrastructure]
+        Database[Infrastructure.Database]
+    end
+
+    subgraph Core
+        Application[Application]
+        Domain[Domain]
+    end
+
+    Roots --> Adapters
+    Roots --> Application
     Database --> Application
+    Infrastructure --> Domain
+    Application --> Domain
     Database --> Postgres[(PostgreSQL)]
 ```
 
@@ -223,7 +215,7 @@ and the APIs = adapters around it. Details and the reasons behind each choice:
 ### From the IDE
 
 1. Run `./setup.ps1` once and start only the database: `docker compose up -d postgres`.
-2. Run `VenueBookings.DbSetup` once, then both APIs. In Visual Studio, open `VenueBookings.slnx` and set
+2. Run `VenueBookings.DbSetup` once, then both APIs. In Visual Studio, open `backend/VenueBookings.slnx` and set
    *Multiple startup projects* (Identity.Api and Bookings.Api). Each API opens its Scalar page:
    Identity on http://localhost:5101, Bookings on http://localhost:5102.
 3. Start the Angular dev server, which proxies `/api` to both APIs:
@@ -289,7 +281,7 @@ One command runs every test (.NET unit + integration and Angular):
 |---|---|
 | `./test.ps1` / `bash test.sh` | Everything. Integration tests need Docker running |
 | `./test.ps1 -SkipIntegration` / `bash test.sh --skip-integration` | Everything except tests that need Docker |
-| `dotnet test` | .NET tests only |
+| `cd backend; dotnet test` | .NET tests only |
 | `cd web; npm test` | Angular specs (Vitest, watch mode) |
 | `cd web; npm run lint` | Angular lint |
 
@@ -303,23 +295,23 @@ the point (migrations, repositories, row locks); **Angular specs** with mocked H
 - **Scalar** UI at `/scalar` on each API (Development environment), over the OpenAPI document at
   `/openapi/v1.json`.
 - **`.http` files** with an example of every endpoint, runnable from Visual Studio, Rider or VS Code
-  (REST Client): [`Identity.Api.http`](src/VenueBookings.Identity.Api/VenueBookings.Identity.Api.http),
-  [`Bookings.Api.http`](src/VenueBookings.Bookings.Api/VenueBookings.Bookings.Api.http).
+  (REST Client): [`Identity.Api.http`](backend/src/VenueBookings.Identity.Api/VenueBookings.Identity.Api.http),
+  [`Bookings.Api.http`](backend/src/VenueBookings.Bookings.Api/VenueBookings.Bookings.Api.http).
 
-| Endpoint | Auth | Answers | Delivery |
-|---|---|---|---|
-| `GET /api/identity/health` | anonymous | 200 | 1 |
-| `GET /api/bookings/health` | anonymous | 200 | 1 |
-| `POST /api/users` — register `{ name, email, password }` | anonymous | 201 session · 400 per field (duplicate email included) | 2 |
-| `POST /api/sessions` — log in `{ email, password }` | anonymous | 200 session · 400 "required" · 401 "Invalid email or password." | 2 |
-| `GET /api/users/me` | Bearer | 200 user (empty body if the account no longer exists) · 401 | 2 |
-| `GET /api/rooms` | anonymous | 200 rooms with capacity | 3 |
-| `GET /api/bookings?status=&roomId=&from=&to=` | Bearer | 200 `{ bookings, reservedSlots }` (own bookings in full, others' held rooms as room and time only) · 400 inverted range | 3 |
-| `GET /api/bookings/{id}` | Bearer | 200 booking with `nextStatuses` and `canBeDeleted` · 404 missing or someone else's | 3 |
-| `POST /api/bookings` | Bearer | 201 Lead · 400 per field | 3 |
-| `PUT /api/bookings/{id}` — replace the fields | Bearer | 200 · 400 per field · 404 · 409 clash or read-only | 3 |
-| `PUT /api/bookings/{id}/status` — `{ status }` | Bearer | 200 · 404 · 409 refused move, not ended yet or clash | 3 |
-| `DELETE /api/bookings/{id}` | Bearer | 204 Lead deleted · 404 · 409 any other status (cancel instead) | 3 |
+| Endpoint | Auth | Answers |
+|---|---|---|
+| `GET /api/identity/health` | anonymous | 200 |
+| `GET /api/bookings/health` | anonymous | 200 |
+| `POST /api/users` — register `{ name, email, password }` | anonymous | 201 session · 400 per field (duplicate email included) |
+| `POST /api/sessions` — log in `{ email, password }` | anonymous | 200 session · 400 "required" · 401 "Invalid email or password." |
+| `GET /api/users/me` | Bearer | 200 user (empty body if the account no longer exists) · 401 |
+| `GET /api/rooms` | anonymous | 200 rooms with capacity |
+| `GET /api/bookings?status=&roomId=&from=&to=` | Bearer | 200 `{ bookings, reservedSlots }` (own bookings in full, others' held rooms as room and time only) · 400 inverted range |
+| `GET /api/bookings/{id}` | Bearer | 200 booking with `nextStatuses` and `canBeDeleted` · 404 missing or someone else's |
+| `POST /api/bookings` | Bearer | 201 Lead · 400 per field |
+| `PUT /api/bookings/{id}` — replace the fields | Bearer | 200 · 400 per field · 404 · 409 clash or read-only |
+| `PUT /api/bookings/{id}/status` — `{ status }` | Bearer | 200 · 404 · 409 refused move, not ended yet or clash |
+| `DELETE /api/bookings/{id}` | Bearer | 204 Lead deleted · 404 · 409 any other status (cancel instead) |
 
 Every endpoint requires a valid token unless it is marked anonymous (health, register, log in, rooms, and the
 OpenAPI/Scalar pages in Development). Malformed input (wrong JSON type, unknown status) answers 400 in every
@@ -329,27 +321,3 @@ A session is `{ token, expiresAt, user: { id, name, email } }`. The token is a J
 minutes, never renewed; both APIs validate it with no clock tolerance. The Angular app keeps it in
 `localStorage`, sends it as `Authorization: Bearer` to `/api/*` only, and goes back to login when it
 expires, when an API answers 401, or on Log out.
-
-## Repository layout
-
-```
-src/            .NET projects (Domain, Application, Infrastructure, Infrastructure.Database, two APIs, DbSetup)
-tests/unit/         one unit test project per layer (mocked data, no Docker) + TestSupport (shared fakes, builders)
-tests/integration/  Integration.Tests (real PostgreSQL in Testcontainers)
-web/            Angular 21 app (src/app/core for session/HTTP, src/app/features/<feature> lazy-loaded; one folder per component or service), Dockerfile, nginx.conf
-harness/        architecture, conventions, best practices, testing, workflow, glossary, decision records
-.github/        CI workflow
-CLAUDE.md       entry point for AI coding agents working on this repo
-setup.ps1/.sh   local secrets (.env + user-secrets)
-test.ps1/.sh    one command for every test
-```
-
-## Deliveries
-
-| # | Branch | Scope | Status |
-|---|---|---|---|
-| 1 | `main` | Architecture, hello page on Docker (removed in delivery 3), README, harness, CLAUDE.md, CI, test scripts | done |
-| 2 | `f01-login` | Register, login, JWT, Angular auth (guard, interceptor, Log out), demo coordinators | done |
-| 3 | `f02-booking` | Bookings CRUD, statuses, double-booking and capacity rules, list and day view, seed, GenAI section | in review |
-
-Each delivery closes with a pull request to `main`. Workflow: [`harness/workflow.md`](harness/workflow.md).

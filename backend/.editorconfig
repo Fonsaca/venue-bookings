@@ -1,0 +1,19 @@
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_prefer_braces = true:warning
+dotnet_sort_system_directives_first = true
+dotnet_style_qualification_for_field = false:warning
+dotnet_naming_rule.private_members_camel_underscore.symbols = private_members
+dotnet_naming_rule.private_members_camel_underscore.style = camel_underscore
+dotnet_naming_rule.private_members_camel_underscore.severity = warning
+dotnet_naming_symbols.private_members.applicable_kinds = field, property
+dotnet_naming_symbols.private_members.applicable_accessibilities = private
+dotnet_naming_style.camel_underscore.capitalization = camel_case
+dotnet_naming_style.camel_underscore.required_prefix = _
+
+[tests/**.cs]
+# Test names read as sentences (Scenario_and_expected_result) and xUnit fixtures end in "Collection".
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1711.severity = none

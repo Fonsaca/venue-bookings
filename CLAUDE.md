@@ -1,8 +1,8 @@
 # Venue Bookings — agent guide
 
 Event bookings for a single venue: coordinators manage room bookings Lead → Tentative → Confirmed →
-Completed / Cancelled, with no double booking and no event over capacity. Technical test for BallastLane;
-context, rules and acceptance criteria are in `README.md`.
+Completed / Cancelled, with no double booking and no event over capacity. User story, rules and acceptance
+criteria are in `README.md`.
 
 ## Stack
 
@@ -16,9 +16,9 @@ context, rules and acceptance criteria are in `README.md`.
 | Local secrets (once) | `./setup.ps1` (`bash setup.sh`) |
 | Run everything | `docker compose up --build` → http://localhost:8080 |
 | All tests | `./test.ps1` (`-SkipIntegration` without Docker) |
-| .NET build / tests | `dotnet build VenueBookings.slnx` / `dotnet test` |
+| .NET build / tests | `cd backend; dotnet build VenueBookings.slnx` / `dotnet test` |
 | Angular | `cd web; npm start` · `npm test -- --watch=false` · `npm run lint` |
-| New migration | `dotnet ef migrations add <Name> --project src/VenueBookings.Infrastructure.Database --startup-project src/VenueBookings.DbSetup --output-dir Migrations` |
+| New migration | from `backend/`: `dotnet ef migrations add <Name> --project src/VenueBookings.Infrastructure.Database --startup-project src/VenueBookings.DbSetup --output-dir Migrations` |
 
 ## Always
 
@@ -26,8 +26,8 @@ context, rules and acceptance criteria are in `README.md`.
 - Dependencies point to the Domain. Business rules live only in `VenueBookings.Domain`; repositories load
   and save; endpoints map HTTP. See `harness/architecture.md`.
 - Each project registers its services in its own `DependencyInjection` class; `Program.cs` only composes.
-- Test first for every rule; unit tests (`tests/unit/`) with fakes and builders, integration tests
-  (`tests/integration/`) only where the database matters.
+- Test first for every rule; unit tests (`backend/tests/unit/`) with fakes and builders, integration tests
+  (`backend/tests/integration/`) only where the database matters.
 - Angular: plain CSS (no SCSS), one folder per feature under `src/app/features/` (shared pieces in
   `src/app/core/`), every feature lazy-loaded, and each component/service/guard in its own folder.
 - Zero comments by default; one-line *why* only when counter-intuitive.

@@ -9,11 +9,14 @@ jobs:
   backend:
     name: .NET build and tests
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
         with:
-          global-json-file: global.json
+          global-json-file: backend/global.json
       - run: dotnet build VenueBookings.slnx -c Release
       - name: Unit and integration tests (Testcontainers uses the runner's Docker)
         run: dotnet test --solution VenueBookings.slnx -c Release --no-build

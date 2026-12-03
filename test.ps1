@@ -11,8 +11,14 @@ Set-Location $PSScriptRoot
 
 $dotnetArgs = @('test', '--solution', 'VenueBookings.slnx')
 if ($SkipIntegration) { $dotnetArgs += @('--', '--filter-not-trait', 'Category=Integration', '--ignore-exit-code', '8') }
-dotnet @dotnetArgs
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+Push-Location backend
+try {
+    dotnet @dotnetArgs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+finally {
+    Pop-Location
+}
 
 Push-Location web
 try {

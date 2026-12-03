@@ -6,4 +6,4 @@ web/dist/
 .git/
 .github/
 .env
-tests/
+backend/tests/
