@@ -10,12 +10,12 @@ public sealed class Credentials
     private Credentials(string email, string password)
     {
         Email = EmailAddress.TryCreate(email);
-        Password = password;
+        _password = password;
     }
 
     public EmailAddress? Email { get; }
 
-    private string Password { get; }
+    private readonly string _password;
 
     public static Validated<Credentials> Create(string? email, string? password)
     {
@@ -37,7 +37,7 @@ public sealed class Credentials
 
     public User? Authenticate(User? userWithThisEmail, IPasswordHasher passwordHasher)
     {
-        var passwordMatches = passwordHasher.Verify(userWithThisEmail?.PasswordHash, Password);
+        var passwordMatches = passwordHasher.Verify(userWithThisEmail?.PasswordHash, _password);
         return userWithThisEmail is not null && passwordMatches ? userWithThisEmail : null;
     }
 }

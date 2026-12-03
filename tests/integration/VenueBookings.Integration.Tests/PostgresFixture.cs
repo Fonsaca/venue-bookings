@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using VenueBookings.Infrastructure.Database;
 
@@ -38,6 +39,9 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         return CreateDbContext();
     }
+
+    public string ConnectionStringForNewDatabase() =>
+        new NpgsqlConnectionStringBuilder(ConnectionString) { Database = $"venue_bookings_{Guid.NewGuid():N}" }.ConnectionString;
 
     public async ValueTask InitializeAsync() => await _container.StartAsync();
 

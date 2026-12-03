@@ -1,3 +1,4 @@
+using VenueBookings.Application.Users;
 using VenueBookings.Domain.Users;
 
 namespace VenueBookings.TestSupport.Users;

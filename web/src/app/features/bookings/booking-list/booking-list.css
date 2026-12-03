@@ -1,0 +1,80 @@
+.booking-list__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.booking-list__header h1 {
+  margin: 0;
+}
+
+.booking-list__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.booking-list__actions a {
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.booking-list__filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.booking-list__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.booking-list__filter label {
+  font-weight: 600;
+}
+
+.booking-list__error {
+  color: var(--p-red-600);
+}
+
+.booking-list__table {
+  overflow-x: auto;
+}
+
+.booking-list__table td {
+  overflow-wrap: anywhere;
+}
+
+.booking-list__nowrap {
+  white-space: nowrap;
+}
+
+.booking-list__reserved td {
+  color: var(--p-text-muted-color);
+  background: var(--p-surface-100);
+}
+
+.booking-list__reserved-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.booking-list__empty {
+  padding: 2rem;
+  text-align: center;
+  color: var(--p-text-muted-color);
+}
+
+.booking-list__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

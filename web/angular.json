@@ -11,6 +11,9 @@
   "projects": {
     "web": {
       "projectType": "application",
+      "i18n": {
+        "sourceLocale": "en-US"
+      },
       "schematics": {
         "@schematics/angular:component": {
           "style": "css"

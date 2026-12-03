@@ -1,11 +1,215 @@
-# Bookings API — run it (F5 in Visual Studio, or `dotnet run --project src/VenueBookings.Bookings.Api`) and send each request.
-# Through Docker the same API answers on the same port (docker compose up).
+# Bookings API — run it (F5 in Visual Studio, or `dotnet run --project src/VenueBookings.Bookings.Api`) and send each request
+# from top to bottom: later requests use the token and ids captured by earlier ones.
+# Through Docker both APIs answer on the same ports (docker compose up). Tokens come from the Identity API.
+# The demo coordinators (ava@venue.test, ben@venue.test, password Venue-demo-2026) are created by DbSetup.
 
 @baseUrl = http://localhost:5102
+@identityUrl = http://localhost:5101
+@day = {{$datetime "yyyy-MM-dd" 30 d}}
 
 ### Health — anonymous, 200
 GET {{baseUrl}}/api/bookings/health
 Accept: application/json
+
+### Log in as Ava (Identity API) — the token is used below
+# @name ava
+POST {{identityUrl}}/api/sessions
+Content-Type: application/json
+
+{
+  "email": "ava@venue.test",
+  "password": "Venue-demo-2026"
+}
+
+### Log in as Ben (Identity API) — another coordinator, for the visibility checks
+# @name ben
+POST {{identityUrl}}/api/sessions
+Content-Type: application/json
+
+{
+  "email": "ben@venue.test",
+  "password": "Venue-demo-2026"
+}
+
+### Rooms — anonymous, 200, ordered by name (Boardroom, Garden Terrace, Main Hall)
+# @name rooms
+GET {{baseUrl}}/api/rooms
+
+### Bookings without a token — 401
+GET {{baseUrl}}/api/bookings
+
+### List from today — own bookings with details, others' held rooms only as reservedSlots
+GET {{baseUrl}}/api/bookings
+Authorization: Bearer {{ava.response.body.token}}
+
+### List filtered by status, room and date range
+GET {{baseUrl}}/api/bookings?status=Tentative&status=Confirmed&roomId={{rooms.response.body.$[2].id}}&from={{day}}&to={{day}}
+Authorization: Bearer {{ava.response.body.token}}
+
+### List with the end date before the start date — 400 on "to"
+GET {{baseUrl}}/api/bookings?from=2027-03-14&to=2027-03-13
+Authorization: Bearer {{ava.response.body.token}}
+
+### Create a booking in the Main Hall — 201, starts as Lead, Location points to it
+# @name created
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "Hall launch party",
+  "clientName": "Grace Kim",
+  "clientEmail": "grace.kim@example.com",
+  "roomId": "{{rooms.response.body.$[2].id}}",
+  "date": "{{day}}",
+  "start": "10:00:00",
+  "end": "14:00:00",
+  "guests": 120,
+  "notes": "Stage on the left side"
+}
+
+### Read it back — 200 with nextStatuses and canBeDeleted
+GET {{baseUrl}}/api/bookings/{{created.response.body.id}}
+Authorization: Bearer {{ava.response.body.token}}
+
+### Create with every field invalid — 400, one entry per field, all at once
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "",
+  "clientEmail": "not-an-email",
+  "roomId": "00000000-0000-0000-0000-000000000000",
+  "date": "{{day}}",
+  "start": "10:00:00",
+  "end": "10:20:00",
+  "guests": 0
+}
+
+### Create with more guests than the room holds — 400 "Main Hall holds up to 200 guests."
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "Too big",
+  "clientName": "Grace Kim",
+  "roomId": "{{rooms.response.body.$[2].id}}",
+  "date": "{{day}}",
+  "start": "18:00:00",
+  "end": "20:00:00",
+  "guests": 201
+}
+
+### Malformed body (guests is not a whole number) — 400
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "Broken",
+  "clientName": "Grace Kim",
+  "roomId": "{{rooms.response.body.$[2].id}}",
+  "date": "{{day}}",
+  "start": "18:00:00",
+  "end": "20:00:00",
+  "guests": 1.5
+}
+
+### Edit it — 200 with the new notes
+PUT {{baseUrl}}/api/bookings/{{created.response.body.id}}
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "Hall launch party",
+  "clientName": "Grace Kim",
+  "clientEmail": "grace.kim@example.com",
+  "roomId": "{{rooms.response.body.$[2].id}}",
+  "date": "{{day}}",
+  "start": "10:00:00",
+  "end": "14:00:00",
+  "guests": 150,
+  "notes": "Stage on the left side, vegan menu"
+}
+
+### Confirm it — 200, the room is now held
+PUT {{baseUrl}}/api/bookings/{{created.response.body.id}}/status
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "Confirmed"
+}
+
+### Move it back to Tentative — 409 "A Confirmed booking can't move to Tentative."
+PUT {{baseUrl}}/api/bookings/{{created.response.body.id}}/status
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "Tentative"
+}
+
+### Complete it before it ends — 409
+PUT {{baseUrl}}/api/bookings/{{created.response.body.id}}/status
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "Completed"
+}
+
+### Ben records an overlapping Lead in the same room — 201 (a Lead never holds the room)
+# @name overlapping
+POST {{baseUrl}}/api/bookings
+Authorization: Bearer {{ben.response.body.token}}
+Content-Type: application/json
+
+{
+  "eventName": "Product demo",
+  "clientName": "Tom Reyes",
+  "roomId": "{{rooms.response.body.$[2].id}}",
+  "date": "{{day}}",
+  "start": "13:00:00",
+  "end": "15:00:00",
+  "guests": 40
+}
+
+### Ben holds it — 409 "Main Hall is reserved 10:00 AM–2:00 PM." (no event name: it is Ava's)
+PUT {{baseUrl}}/api/bookings/{{overlapping.response.body.id}}/status
+Authorization: Bearer {{ben.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "Tentative"
+}
+
+### Ben opens Ava's booking — 404 (someone else's booking does not exist for him)
+GET {{baseUrl}}/api/bookings/{{created.response.body.id}}
+Authorization: Bearer {{ben.response.body.token}}
+
+### Ben's list — Ava's confirmed booking shows only as a reserved slot
+GET {{baseUrl}}/api/bookings?from={{day}}&to={{day}}
+Authorization: Bearer {{ben.response.body.token}}
+
+### Ava deletes her confirmed booking — 409, cancel it instead
+DELETE {{baseUrl}}/api/bookings/{{created.response.body.id}}
+Authorization: Bearer {{ava.response.body.token}}
+
+### Ava cancels it — 200, the room is free again
+PUT {{baseUrl}}/api/bookings/{{created.response.body.id}}/status
+Authorization: Bearer {{ava.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
+
+### Ben deletes his Lead — 204
+DELETE {{baseUrl}}/api/bookings/{{overlapping.response.body.id}}
+Authorization: Bearer {{ben.response.body.token}}
 
 ### OpenAPI document (Development only)
 GET {{baseUrl}}/openapi/v1.json

@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
+using VenueBookings.Domain;
 using VenueBookings.Domain.Users;
 using VenueBookings.Infrastructure.Configuration;
 using VenueBookings.Infrastructure.Security;
@@ -19,12 +20,7 @@ public static class DependencyInjection
             .Bind(configuration.GetSection(JwtOptions.SectionName))
             .ValidateOnStart();
 
-        services.AddSingleton<IValidateOptions<VenueOptions>, VenueOptionsValidator>();
-        services.AddOptions<VenueOptions>()
-            .Bind(configuration.GetSection(VenueOptions.SectionName))
-            .ValidateOnStart();
-
-        services.TryAddSingleton(TimeProvider.System);
+        services.AddVenueClock(configuration);
         services.AddPasswordHashing();
         services.AddSingleton<ITokenIssuer, JwtTokenIssuer>();
 
@@ -33,6 +29,20 @@ public static class DependencyInjection
         services.AddAuthorizationBuilder()
             .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
+        return services;
+    }
+
+    public static IServiceCollection AddVenueClock(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<IValidateOptions<VenueOptions>, VenueOptionsValidator>();
+        services.AddOptions<VenueOptions>()
+            .Bind(configuration.GetSection(VenueOptions.SectionName))
+            .ValidateOnStart();
+
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton(provider => new VenueClock(
+            provider.GetRequiredService<TimeProvider>(),
+            TimeZoneInfo.FindSystemTimeZoneById(provider.GetRequiredService<IOptions<VenueOptions>>().Value.TimeZone)));
         return services;
     }
 

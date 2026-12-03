@@ -6,7 +6,9 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\VenueBookings.DbSetup\VenueBookings.DbSetup.csproj" Aliases="DbSetup" />
+    <ProjectReference Include="..\..\..\src\VenueBookings.Bookings.Api\VenueBookings.Bookings.Api.csproj" Aliases="BookingsApi" />
     <ProjectReference Include="..\..\..\src\VenueBookings.Identity.Api\VenueBookings.Identity.Api.csproj" />
+    <ProjectReference Include="..\..\unit\VenueBookings.TestSupport\VenueBookings.TestSupport.csproj" />
     <ProjectReference Include="..\..\..\src\VenueBookings.Infrastructure.Database\VenueBookings.Infrastructure.Database.csproj" />
   </ItemGroup>
 

@@ -27,6 +27,9 @@ public sealed class User
 
     public string PasswordHash { get; }
 
+    public static User Restore(Guid id, string name, EmailAddress email, string passwordHash) =>
+        new(id, name, email, passwordHash);
+
     public static Validated<User> Register(
         string? name,
         string? email,

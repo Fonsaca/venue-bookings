@@ -11,7 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\src\VenueBookings.Domain\VenueBookings.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\VenueBookings.Application\VenueBookings.Application.csproj" />
   </ItemGroup>
 
 </Project>

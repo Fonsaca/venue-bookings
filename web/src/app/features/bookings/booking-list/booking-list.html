@@ -1,0 +1,148 @@
+<section class="booking-list">
+  <header class="booking-list__header">
+    <h1>Bookings</h1>
+    <div class="booking-list__actions">
+      <a routerLink="/bookings/day" class="p-button p-button-outlined p-button-sm">
+        <fa-icon [icon]="icons.day" /> Day view
+      </a>
+      <a routerLink="/bookings/new" class="p-button p-button-sm" data-testid="new-booking">
+        <fa-icon [icon]="icons.add" /> New booking
+      </a>
+    </div>
+  </header>
+
+  <form [formGroup]="filters" class="booking-list__filters" novalidate>
+    <div class="booking-list__filter">
+      <label for="status-filter">Status</label>
+      <p-multiselect
+        inputId="status-filter"
+        formControlName="status"
+        [options]="statuses"
+        placeholder="All statuses"
+        [showToggleAll]="false"
+        [fluid]="true"
+      />
+    </div>
+    <div class="booking-list__filter">
+      <label for="room-filter">Room</label>
+      <p-select
+        inputId="room-filter"
+        formControlName="roomId"
+        [options]="rooms()"
+        optionLabel="name"
+        optionValue="id"
+        placeholder="All rooms"
+        [showClear]="true"
+        [fluid]="true"
+      />
+    </div>
+    <div class="booking-list__filter">
+      <label for="from-filter">From</label>
+      <p-datepicker
+        inputId="from-filter"
+        formControlName="from"
+        [dateFormat]="pickerDateFormat"
+        [readonlyInput]="true"
+        placeholder="Today"
+        [showIcon]="true"
+        [showClear]="true"
+        [fluid]="true"
+      />
+    </div>
+    <div class="booking-list__filter">
+      <label for="to-filter">To</label>
+      <p-datepicker
+        inputId="to-filter"
+        formControlName="to"
+        [dateFormat]="pickerDateFormat"
+        [readonlyInput]="true"
+        placeholder="Any date"
+        [showIcon]="true"
+        [showClear]="true"
+        [fluid]="true"
+      />
+      @for (message of rangeErrors(); track message) {
+        <small class="booking-list__error" data-field-errors="to">{{ message }}</small>
+      }
+    </div>
+  </form>
+
+  @if (error(); as message) {
+    <p-message severity="error" data-testid="list-error">{{ message }}</p-message>
+  }
+
+  <div class="booking-list__table">
+    <p-table [value]="rows()" [loading]="loading()" dataKey="key">
+      <ng-template #header>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Room</th>
+          <th>Event</th>
+          <th>Client</th>
+          <th>Guests</th>
+          <th>Status</th>
+          <th><span class="booking-list__sr-only">Actions</span></th>
+        </tr>
+      </ng-template>
+      <ng-template #body let-row>
+        @if (row.kind === 'own') {
+          <tr data-testid="own-row">
+            <td class="booking-list__nowrap">{{ row.date | date: dateFormat }}</td>
+            <td class="booking-list__nowrap">
+              {{ row.start | timeOfDay }} – {{ row.end | timeOfDay }}
+            </td>
+            <td>{{ row.roomName }}</td>
+            <td>{{ row.booking.eventName }}</td>
+            <td>{{ row.booking.clientName }}</td>
+            <td>{{ row.booking.guests }}</td>
+            <td><app-booking-status-tag [status]="row.booking.status" /></td>
+            <td class="booking-list__nowrap">
+              <a
+                [routerLink]="['/bookings', row.booking.id]"
+                class="p-button p-button-text p-button-sm"
+                [attr.aria-label]="'Open ' + row.booking.eventName"
+              >
+                <fa-icon [icon]="icons.edit" />
+              </a>
+              @if (row.booking.canBeDeleted) {
+                <p-button
+                  severity="danger"
+                  [text]="true"
+                  size="small"
+                  [ariaLabel]="'Delete ' + row.booking.eventName"
+                  data-testid="delete"
+                  (onClick)="confirmDelete(row.booking)"
+                >
+                  <ng-template #icon><fa-icon [icon]="icons.delete" /></ng-template>
+                </p-button>
+              }
+            </td>
+          </tr>
+        } @else {
+          <tr class="booking-list__reserved" data-testid="reserved-row">
+            <td class="booking-list__nowrap">{{ row.date | date: dateFormat }}</td>
+            <td class="booking-list__nowrap">
+              {{ row.start | timeOfDay }} – {{ row.end | timeOfDay }}
+            </td>
+            <td>{{ row.roomName }}</td>
+            <td colspan="5">
+              <span class="booking-list__reserved-banner">
+                <fa-icon [icon]="icons.reserved" /> Reserved
+              </span>
+            </td>
+          </tr>
+        }
+      </ng-template>
+      <ng-template #emptymessage>
+        <tr>
+          <td colspan="8" class="booking-list__empty" data-testid="empty">
+            No bookings match these filters.
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <p-confirmdialog />
+</section>
