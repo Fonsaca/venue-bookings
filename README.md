@@ -16,6 +16,7 @@ A small full-stack app: .NET Web APIs, PostgreSQL and Angular.
 - [Using the app](#using-the-app)
 - [How to test](#how-to-test)
 - [API documentation](#api-documentation)
+- [Gen AI example](#gen-ai-example)
 
 ## User story
 
@@ -321,3 +322,14 @@ A session is `{ token, expiresAt, user: { id, name, email } }`. The token is a J
 minutes, never renewed; both APIs validate it with no clock tolerance. The Angular app keeps it in
 `localStorage`, sends it as `Authorization: Bearer` to `/api/*` only, and goes back to login when it
 expires, when an API answers 401, or on Log out.
+
+## Gen AI example
+
+[`gen-ai-tool-example/`](gen-ai-tool-example/) shows a gen AI tool at work, apart from Venue Bookings: a task
+management API generated from a prompt, then reviewed and adjusted by a human.
+
+| File | Content |
+|---|---|
+| [`prompt.md`](gen-ai-tool-example/prompt.md) | The prompt given to the tool: requirements, stack and architecture |
+| [`review.md`](gen-ai-tool-example/review.md) | How I reviewed the generated code and the changes I asked for |
+| [`code/`](gen-ai-tool-example/code/README.md) | The resulting .NET 10 solution, with its own README (how to run, endpoints, tests) |

@@ -1,0 +1,33 @@
+name: task-management
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: task_management
+      POSTGRES_USER: task_management
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (see .env.example)}
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U task_management -d task_management"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__TaskManagement: Host=db;Port=5432;Database=task_management;Username=task_management;Password=${POSTGRES_PASSWORD}
+      Database__ApplyMigrationsOnStartup: "true"
+    ports:
+      - "5080:8080"
+
+volumes:
+  db-data:
