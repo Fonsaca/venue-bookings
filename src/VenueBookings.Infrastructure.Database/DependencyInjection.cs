@@ -1,6 +1,11 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using VenueBookings.Domain.Users;
+using VenueBookings.Application;
+using VenueBookings.Application.Bookings;
+using VenueBookings.Application.Rooms;
+using VenueBookings.Application.Users;
+using VenueBookings.Infrastructure.Database.Bookings;
+using VenueBookings.Infrastructure.Database.Rooms;
 using VenueBookings.Infrastructure.Database.Users;
 
 namespace VenueBookings.Infrastructure.Database;
@@ -20,6 +25,11 @@ public static class DependencyInjection
 
         services.AddDbContext<VenueBookingsDbContext>(options => options.UseVenueBookingsDatabase(connectionString));
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRoomRepository, RoomRepository>();
+        services.AddScoped<BookingRepository>();
+        services.AddScoped<IBookingRepository>(provider => provider.GetRequiredService<BookingRepository>());
+        services.AddScoped<IRoomDayScheduleRepository>(provider => provider.GetRequiredService<BookingRepository>());
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         return services;
     }
 }

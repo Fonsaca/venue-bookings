@@ -6,8 +6,9 @@ first lead to the finished event. The app refuses double bookings and events lar
 Built as the technical test for **BallastLane**: a small full-stack app (.NET Web APIs + Angular) that is
 presented live and then code-reviewed.
 
-> **Status — delivery 2 of 3:** architecture on Docker plus coordinator accounts: register, log in,
-> 60-minute session, log out. Bookings (`f02-booking`) come next; see [Deliveries](#deliveries).
+> **Status — delivery 3 of 3 in review:** coordinator accounts plus bookings: list with filters, day view,
+> create, edit, status flow, cancel and delete, with the double-booking and capacity rules enforced by the
+> domain. See [Deliveries](#deliveries).
 
 ## Contents
 
@@ -18,6 +19,7 @@ presented live and then code-reviewed.
 - [Technologies](#technologies)
 - [Architecture](#architecture)
 - [How to run](#how-to-run)
+- [Using the app](#using-the-app)
 - [How to test](#how-to-test)
 - [API documentation](#api-documentation)
 - [Repository layout](#repository-layout)
@@ -148,25 +150,25 @@ flowchart LR
     BookingsApi --> Database
     DbSetup --> Database
     Infrastructure --> Domain
-    Database --> Domain
+    Database --> Application
     Database --> Postgres[(PostgreSQL)]
 ```
 
 | Project | Role |
 |---|---|
-| `VenueBookings.Domain` | Entities, value objects, business rules and the **ports** (interfaces) the app needs. No dependencies |
-| `VenueBookings.Application` | Use cases: load → domain decides → save. Depends on Domain only |
-| `VenueBookings.Infrastructure` | Adapters without a database: password hashing, JWT, configuration guards. Depends on Domain |
-| `VenueBookings.Infrastructure.Database` | Persistence adapter: EF Core `DbContext`, repositories, migrations (PostgreSQL). Depends on Domain |
+| `VenueBookings.Domain` | Entities, value objects and business rules (booking form, room-day schedule, status flow, visibility), plus the ports its entities call (password hasher, token issuer). No dependencies |
+| `VenueBookings.Application` | Use cases: load → domain decides → save, inside a unit of work. Owns the persistence ports (repositories, `IUnitOfWork`). Depends on Domain only |
+| `VenueBookings.Infrastructure` | Adapters without a database: password hashing, JWT, venue clock, configuration guards. Depends on Domain |
+| `VenueBookings.Infrastructure.Database` | Persistence adapter: its own EF Core model (`…Entity` classes) with a converter to and from the domain, repositories, unit of work, migrations (PostgreSQL). The domain is never mapped by EF. Depends on Application |
 | `VenueBookings.Identity.Api` | Composition root: users and sessions endpoints |
 | `VenueBookings.Bookings.Api` | Composition root: rooms and bookings endpoints |
-| `VenueBookings.DbSetup` | One-shot composition root: applies migrations and seeds an empty store, then exits |
+| `VenueBookings.DbSetup` | One-shot composition root: applies migrations, seeds the rooms, the demo coordinators and (on an empty store) demo bookings, then exits |
 
 Each project registers its own services in a `DependencyInjection` class (`AddInfrastructure`,
 `AddDatabase`, `AddIdentityApi`, `AddBookingsApi`); `Program.cs` only composes them and sets up the
 pipeline.
 
-The brief's "Clean Architecture" maps here as Domain + ports = core; Application = use cases; Infrastructure
+The brief's "Clean Architecture" maps here as Domain = core; Application = use cases; Infrastructure
 and the APIs = adapters around it. Details and the reasons behind each choice:
 [`harness/architecture.md`](harness/architecture.md) and [`harness/decisions/`](harness/decisions/).
 
@@ -202,16 +204,18 @@ and the APIs = adapters around it. Details and the reasons behind each choice:
    | URL | What |
    |---|---|
    | http://localhost:8080 | The app: log in, or create an account |
-   | http://localhost:8080/status | Status of both APIs |
    | http://localhost:5101/scalar | Identity API reference (Scalar) |
    | http://localhost:5102/scalar | Bookings API reference (Scalar) |
 
-   The first run seeds two demo coordinators, both with the password `Venue-demo-2026`:
+   The first run seeds the three rooms, two demo coordinators (both with the password `Venue-demo-2026`)
+   and ten bookings split between them, in every status, with dates relative to the day you run it:
 
    | Name | Email |
    |---|---|
    | Ava Collins | `ava@venue.test` |
    | Ben Carter | `ben@venue.test` |
+
+   Log in as Ava, then as Ben, to see how each one sees the other's bookings.
 
 `docker compose down -v` stops everything and drops the database. Postgres listens on `localhost:5432`
 (change `POSTGRES_PORT` in `.env` if that port is taken).
@@ -261,6 +265,18 @@ Then ask me whether I want to run the tests. Only if I say yes, run every test w
 (or bash test.sh) and report the totals.
 ```
 
+## Using the app
+
+| Screen | What the coordinator does |
+|---|---|
+| **Bookings** (home) | Upcoming bookings by date and time. Own bookings show every detail; rooms other coordinators hold show as **Reserved** (room and time only). Filter by status, room and date range; the filters are kept when you come back. Delete a Lead (with confirmation) |
+| **Day view** | One column per room for the chosen day, with free time visible. Click a free spot to start a booking in that room, day and half hour. On a phone, swipe between rooms or use the arrows |
+| **Booking form** | Create or edit: event, client, room (with its capacity), date, start and end (15-minute steps), guests, notes. The status buttons offer only the moves allowed now (Hold, Confirm, Complete after it ends, Cancel). Completed and Cancelled bookings are read-only |
+
+Errors come back per field from the API (missing fields, past start, under 30 minutes, over capacity) or as
+one message for conflicts, such as "Main Hall is reserved 10:00 AM–2:00 PM." Times show as 12-hour
+AM/PM and dates as `Dec, 03 2026`.
+
 ## How to test
 
 One command runs every test (.NET unit + integration and Angular):
@@ -297,9 +313,17 @@ the point (migrations, repositories, row locks); **Angular specs** with mocked H
 | `POST /api/users` — register `{ name, email, password }` | anonymous | 201 session · 400 per field (duplicate email included) | 2 |
 | `POST /api/sessions` — log in `{ email, password }` | anonymous | 200 session · 400 "required" · 401 "Invalid email or password." | 2 |
 | `GET /api/users/me` | Bearer | 200 user (empty body if the account no longer exists) · 401 | 2 |
+| `GET /api/rooms` | anonymous | 200 rooms with capacity | 3 |
+| `GET /api/bookings?status=&roomId=&from=&to=` | Bearer | 200 `{ bookings, reservedSlots }` (own bookings in full, others' held rooms as room and time only) · 400 inverted range | 3 |
+| `GET /api/bookings/{id}` | Bearer | 200 booking with `nextStatuses` and `canBeDeleted` · 404 missing or someone else's | 3 |
+| `POST /api/bookings` | Bearer | 201 Lead · 400 per field | 3 |
+| `PUT /api/bookings/{id}` — replace the fields | Bearer | 200 · 400 per field · 404 · 409 clash or read-only | 3 |
+| `PUT /api/bookings/{id}/status` — `{ status }` | Bearer | 200 · 404 · 409 refused move, not ended yet or clash | 3 |
+| `DELETE /api/bookings/{id}` | Bearer | 204 Lead deleted · 404 · 409 any other status (cancel instead) | 3 |
 
-Every endpoint requires a valid token unless it is marked anonymous (health, register, log in, and the
-OpenAPI/Scalar pages in Development).
+Every endpoint requires a valid token unless it is marked anonymous (health, register, log in, rooms, and the
+OpenAPI/Scalar pages in Development). Malformed input (wrong JSON type, unknown status) answers 400 in every
+environment.
 
 A session is `{ token, expiresAt, user: { id, name, email } }`. The token is a JWT (HS256) valid for 60
 minutes, never renewed; both APIs validate it with no clock tolerance. The Angular app keeps it in
@@ -324,8 +348,8 @@ test.ps1/.sh    one command for every test
 
 | # | Branch | Scope | Status |
 |---|---|---|---|
-| 1 | `main` | Architecture, hello page on Docker, README, harness, CLAUDE.md, CI, test scripts | done |
-| 2 | `f01-login` | Register, login, JWT, Angular auth (guard, interceptor, Log out), demo coordinators | in review |
-| 3 | `f02-booking` | Bookings CRUD, statuses, double-booking and capacity rules, list and day view, seed, GenAI section | next |
+| 1 | `main` | Architecture, hello page on Docker (removed in delivery 3), README, harness, CLAUDE.md, CI, test scripts | done |
+| 2 | `f01-login` | Register, login, JWT, Angular auth (guard, interceptor, Log out), demo coordinators | done |
+| 3 | `f02-booking` | Bookings CRUD, statuses, double-booking and capacity rules, list and day view, seed, GenAI section | in review |
 
 Each delivery closes with a pull request to `main`. Workflow: [`harness/workflow.md`](harness/workflow.md).

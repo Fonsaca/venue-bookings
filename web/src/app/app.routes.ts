@@ -10,10 +10,6 @@ export const routes: Routes = [
     loadChildren: () => import('./features/bookings/bookings.routes').then((m) => m.bookingsRoutes),
   },
   {
-    path: 'status',
-    loadChildren: () => import('./features/home/home.routes').then((m) => m.homeRoutes),
-  },
-  {
     path: '',
     loadChildren: () => import('./features/auth/auth.routes').then((m) => m.authRoutes),
   },

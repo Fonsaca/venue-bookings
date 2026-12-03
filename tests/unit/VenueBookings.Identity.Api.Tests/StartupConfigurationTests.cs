@@ -1,6 +1,9 @@
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
 
 namespace VenueBookings.Identity.Api.Tests;
@@ -39,7 +42,19 @@ public sealed class StartupConfigurationTests
         Assert.Contains("ConnectionStrings:VenueBookings is required", error.Message, StringComparison.Ordinal);
     }
 
-    private static ServiceProvider BuildServices(string? key = null, string? value = null)
+    [Fact]
+    public void Malformed_requests_are_answered_with_400_even_in_development()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development })
+            .AddRouting();
+
+        using var provider = BuildServices(services: services);
+
+        Assert.False(provider.GetRequiredService<IOptions<RouteHandlerOptions>>().Value.ThrowOnBadRequest);
+    }
+
+    private static ServiceProvider BuildServices(string? key = null, string? value = null, IServiceCollection? services = null)
     {
         var settings = new Dictionary<string, string?>
         {
@@ -55,6 +70,6 @@ public sealed class StartupConfigurationTests
         }
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        return new ServiceCollection().AddIdentityApi(configuration).BuildServiceProvider();
+        return (services ?? new ServiceCollection()).AddIdentityApi(configuration).BuildServiceProvider();
     }
 }

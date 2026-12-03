@@ -1,0 +1,212 @@
+<section class="booking-form">
+  <a routerLink="/bookings" class="booking-form__back"><fa-icon [icon]="icons.back" /> Bookings</a>
+
+  @if (loadError(); as message) {
+    <p-message severity="error" data-testid="load-error">{{ message }}</p-message>
+  } @else {
+    <header class="booking-form__header">
+      <h1>{{ booking() ? booking()!.eventName : 'New booking' }}</h1>
+      @if (booking(); as current) {
+        <app-booking-status-tag [status]="current.status" />
+        <span class="booking-form__when" data-testid="when">
+          {{ current.roomName }} · {{ current.date | date: dateFormat }} ·
+          {{ current.start | timeOfDay }} – {{ current.end | timeOfDay }}
+        </span>
+      }
+    </header>
+
+    @if (booking(); as current) {
+      @if (readOnly()) {
+        <p-message severity="info" data-testid="read-only">
+          This booking is {{ current.status }} and can no longer be changed.
+        </p-message>
+      } @else {
+        <div class="booking-form__status" data-testid="status-actions">
+          @for (action of actions(); track action.status) {
+            <p-button
+              [label]="action.label"
+              size="small"
+              [severity]="action.status === 'Cancelled' ? 'danger' : 'secondary'"
+              [outlined]="true"
+              [attr.data-status]="action.status"
+              [disabled]="statusChange.submitting()"
+              (onClick)="changeStatus(action.status)"
+            />
+          }
+          @if (current.canBeDeleted) {
+            <p-button
+              label="Delete"
+              size="small"
+              severity="danger"
+              [text]="true"
+              data-testid="delete"
+              (onClick)="confirmDelete()"
+            >
+              <ng-template #icon><fa-icon [icon]="icons.delete" /></ng-template>
+            </p-button>
+          }
+        </div>
+        @if (statusChange.formError(); as message) {
+          <p-message severity="error" data-testid="status-error">{{ message }}</p-message>
+        }
+      }
+    }
+
+    <form [formGroup]="form" (ngSubmit)="save()" class="booking-form__form" novalidate>
+      @if (submission.formError(); as message) {
+        <p-message severity="error" data-testid="form-error">{{ message }}</p-message>
+      }
+
+      <div class="booking-form__field booking-form__field--wide">
+        <label for="eventName">Event name</label>
+        <input pInputText id="eventName" formControlName="eventName" />
+        <div data-field-errors="eventName">
+          @for (message of submission.errorsFor('eventName'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__field">
+        <label for="clientName">Client name</label>
+        <input pInputText id="clientName" formControlName="clientName" />
+        <div data-field-errors="clientName">
+          @for (message of submission.errorsFor('clientName'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__field">
+        <label for="clientEmail"
+          >Client email <span class="booking-form__optional">(optional)</span></label
+        >
+        <input pInputText id="clientEmail" type="email" formControlName="clientEmail" />
+        <div data-field-errors="clientEmail">
+          @for (message of submission.errorsFor('clientEmail'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__field">
+        <label for="roomId">Room</label>
+        <p-select
+          inputId="roomId"
+          formControlName="roomId"
+          [options]="roomOptions()"
+          optionLabel="label"
+          optionValue="id"
+          placeholder="Choose a room"
+          [fluid]="true"
+        />
+        <div data-field-errors="roomId">
+          @for (message of submission.errorsFor('roomId'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__field">
+        <label for="guests">Guests</label>
+        <p-inputnumber
+          inputId="guests"
+          formControlName="guests"
+          [useGrouping]="false"
+          [maxFractionDigits]="0"
+          [fluid]="true"
+        />
+        <div data-field-errors="guests">
+          @for (message of submission.errorsFor('guests'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__field">
+        <label for="date">Date</label>
+        <p-datepicker
+          inputId="date"
+          formControlName="date"
+          [dateFormat]="pickerDateFormat"
+          [readonlyInput]="true"
+          [showIcon]="true"
+          [fluid]="true"
+        />
+        <div data-field-errors="date">
+          @for (message of submission.errorsFor('date'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      <div class="booking-form__times">
+        <div class="booking-form__field">
+          <label for="start">Start</label>
+          <p-select
+            inputId="start"
+            formControlName="start"
+            [options]="timeOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label"
+            filterMatchMode="startsWith"
+            placeholder="Choose a time"
+            [fluid]="true"
+          />
+          <div data-field-errors="start">
+            @for (message of submission.errorsFor('start'); track message) {
+              <small class="booking-form__error">{{ message }}</small>
+            }
+          </div>
+        </div>
+        <div class="booking-form__field">
+          <label for="end">End</label>
+          <p-select
+            inputId="end"
+            formControlName="end"
+            [options]="timeOptions()"
+            optionLabel="label"
+            optionValue="value"
+            [filter]="true"
+            filterBy="label"
+            filterMatchMode="startsWith"
+            placeholder="Choose a time"
+            [fluid]="true"
+          />
+          <div data-field-errors="end">
+            @for (message of submission.errorsFor('end'); track message) {
+              <small class="booking-form__error">{{ message }}</small>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="booking-form__field booking-form__field--wide">
+        <label for="notes">Notes <span class="booking-form__optional">(optional)</span></label>
+        <textarea pTextarea id="notes" rows="3" formControlName="notes"></textarea>
+        <div data-field-errors="notes">
+          @for (message of submission.errorsFor('notes'); track message) {
+            <small class="booking-form__error">{{ message }}</small>
+          }
+        </div>
+      </div>
+
+      @if (!readOnly()) {
+        <div class="booking-form__submit">
+          <p-button
+            type="submit"
+            label="Save"
+            [loading]="submission.submitting()"
+            data-testid="save"
+          >
+            <ng-template #icon><fa-icon [icon]="icons.save" /></ng-template>
+          </p-button>
+        </div>
+      }
+    </form>
+  }
+
+  <p-confirmdialog />
+</section>

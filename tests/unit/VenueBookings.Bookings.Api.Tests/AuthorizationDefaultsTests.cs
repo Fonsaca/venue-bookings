@@ -8,7 +8,7 @@ namespace VenueBookings.Bookings.Api.Tests;
 public sealed class AuthorizationDefaultsTests(BookingsApiFactory factory) : IClassFixture<BookingsApiFactory>
 {
     [Fact]
-    public void Only_health_is_open_without_a_token()
+    public void Only_health_and_the_room_list_are_open_without_a_token()
     {
         using var client = factory.CreateClient();
         var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
@@ -17,7 +17,7 @@ public sealed class AuthorizationDefaultsTests(BookingsApiFactory factory) : ICl
             .Where(endpoint => endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
             .Select(endpoint => endpoint.RoutePattern.RawText);
 
-        Assert.Equal(["/api/bookings/health"], anonymous);
+        Assert.Equal(["/api/bookings/health", "/api/rooms"], anonymous.Order(StringComparer.Ordinal));
     }
 
     [Fact]

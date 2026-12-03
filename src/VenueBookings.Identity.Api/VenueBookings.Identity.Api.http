@@ -73,5 +73,11 @@ Content-Type: application/json
   "password": "short"
 }
 
+### Malformed body (not valid JSON) — 400
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{ "name": 1
+
 ### OpenAPI document (Development only)
 GET {{baseUrl}}/openapi/v1.json

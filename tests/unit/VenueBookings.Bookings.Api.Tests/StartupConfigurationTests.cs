@@ -1,6 +1,9 @@
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Options;
 
 namespace VenueBookings.Bookings.Api.Tests;
@@ -31,10 +34,31 @@ public sealed class StartupConfigurationTests
         services.GetRequiredService<IStartupValidator>().Validate();
     }
 
-    private static ServiceProvider BuildServices(string? key = null, string? value = null)
+    [Fact]
+    public void Api_refuses_to_start_without_a_database_connection_string()
+    {
+        var error = Assert.Throws<InvalidOperationException>(() => BuildServices("ConnectionStrings:VenueBookings", ""));
+
+        Assert.Contains("ConnectionStrings:VenueBookings is required", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Malformed_requests_are_answered_with_400_even_in_development()
+    {
+        var services = new ServiceCollection()
+            .AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = Environments.Development })
+            .AddRouting();
+
+        using var provider = BuildServices(services: services);
+
+        Assert.False(provider.GetRequiredService<IOptions<RouteHandlerOptions>>().Value.ThrowOnBadRequest);
+    }
+
+    private static ServiceProvider BuildServices(string? key = null, string? value = null, IServiceCollection? services = null)
     {
         var settings = new Dictionary<string, string?>
         {
+            ["ConnectionStrings:VenueBookings"] = "Host=unused-in-unit-tests",
             ["Jwt:SigningKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48)),
             ["Jwt:Issuer"] = "venue-bookings-identity",
             ["Jwt:Audience"] = "venue-bookings",
@@ -46,6 +70,6 @@ public sealed class StartupConfigurationTests
         }
 
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
-        return new ServiceCollection().AddBookingsApi(configuration).BuildServiceProvider();
+        return (services ?? new ServiceCollection()).AddBookingsApi(configuration).BuildServiceProvider();
     }
 }

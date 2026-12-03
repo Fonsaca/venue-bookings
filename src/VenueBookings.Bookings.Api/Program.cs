@@ -1,6 +1,8 @@
 using Scalar.AspNetCore;
 using VenueBookings.Bookings.Api;
+using VenueBookings.Bookings.Api.Bookings;
 using VenueBookings.Bookings.Api.Health;
+using VenueBookings.Bookings.Api.Rooms;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,5 +22,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapHealthEndpoints();
+app.MapRoomEndpoints();
+app.MapBookingEndpoints();
 
 app.Run();

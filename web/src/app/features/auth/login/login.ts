@@ -40,6 +40,7 @@ export class Login {
   });
   protected readonly submission = new FormSubmission(
     'Could not log in right now. Try again in a moment.',
+    this.form,
   );
   protected readonly logInIcon = faRightToBracket;
 

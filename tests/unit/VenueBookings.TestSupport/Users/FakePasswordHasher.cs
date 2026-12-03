@@ -4,15 +4,15 @@ namespace VenueBookings.TestSupport.Users;
 
 public sealed class FakePasswordHasher : IPasswordHasher
 {
-    private const string Prefix = "hashed:";
+    private const string _prefix = "hashed:";
 
     public int Verifications { get; private set; }
 
-    public string Hash(string password) => Prefix + password;
+    public string Hash(string password) => _prefix + password;
 
     public bool Verify(string? passwordHash, string password)
     {
         Verifications++;
-        return passwordHash == Prefix + password;
+        return passwordHash == _prefix + password;
     }
 }

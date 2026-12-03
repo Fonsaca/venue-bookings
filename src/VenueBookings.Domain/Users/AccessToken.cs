@@ -5,5 +5,5 @@ namespace VenueBookings.Domain.Users;
 /// </summary>
 public sealed record AccessToken(string Value, DateTimeOffset ExpiresAt)
 {
-    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(60);
+    public static TimeSpan Lifetime { get; } = TimeSpan.FromMinutes(60);
 }

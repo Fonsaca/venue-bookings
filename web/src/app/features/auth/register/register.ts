@@ -41,6 +41,7 @@ export class Register {
   });
   protected readonly submission = new FormSubmission(
     'Could not create the account right now. Try again in a moment.',
+    this.form,
   );
   protected readonly registerIcon = faUserPlus;
 

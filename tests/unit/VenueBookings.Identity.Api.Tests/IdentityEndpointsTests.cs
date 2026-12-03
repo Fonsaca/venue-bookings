@@ -18,9 +18,9 @@ namespace VenueBookings.Identity.Api.Tests;
 
 public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassFixture<IdentityApiFactory>
 {
-    private const string Password = "correct-horse";
+    private const string _password = "correct-horse";
 
-    private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
+    private static CancellationToken _cancellationToken => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task Register_creates_the_account_and_returns_a_session_without_the_password()
@@ -28,12 +28,12 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
         using var client = factory.CreateClient();
         var email = UniqueEmail();
 
-        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, Password), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, _password), _cancellationToken);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(UserEndpoints.CurrentUserRoute, response.Headers.Location?.OriginalString);
-        var body = await response.Content.ReadAsStringAsync(CancellationToken);
-        Assert.DoesNotContain(Password, body, StringComparison.Ordinal);
+        var body = await response.Content.ReadAsStringAsync(_cancellationToken);
+        Assert.DoesNotContain(_password, body, StringComparison.Ordinal);
         Assert.DoesNotContain("password", body, StringComparison.OrdinalIgnoreCase);
         var session = JsonSerializer.Deserialize<SessionResponse>(body, JsonSerializerOptions.Web)!;
         Assert.Equal("Ava Collins", session.User.Name);
@@ -46,10 +46,10 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
     {
         using var client = factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("", "a@b", "short"), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("", "a@b", "short"), _cancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
         Assert.Equal(["email", "name", "password"], problem!.Errors.Keys.Order(StringComparer.Ordinal));
     }
 
@@ -59,10 +59,10 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
         using var client = factory.CreateClient();
         var email = await RegisterAsync(client);
 
-        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Again", email.ToUpperInvariant(), Password), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Again", email.ToUpperInvariant(), _password), _cancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
         Assert.Equal(["Email already registered."], problem!.Errors["email"]);
     }
 
@@ -72,13 +72,13 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
         using var client = factory.CreateClient();
         var email = await RegisterAsync(client);
 
-        var response = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, Password), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, _password), _cancellationToken);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var session = await response.Content.ReadFromJsonAsync<SessionResponse>(CancellationToken);
+        var session = await response.Content.ReadFromJsonAsync<SessionResponse>(_cancellationToken);
         var me = await GetCurrentUserAsync(client, session!.Token);
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
-        Assert.Equal(session.User, await me.Content.ReadFromJsonAsync<UserResponse>(CancellationToken));
+        Assert.Equal(session.User, await me.Content.ReadFromJsonAsync<UserResponse>(_cancellationToken));
     }
 
     [Fact]
@@ -87,13 +87,13 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
         using var client = factory.CreateClient();
         var email = await RegisterAsync(client);
 
-        var wrongPassword = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, "wrong-horse"), CancellationToken);
-        var unknownEmail = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(UniqueEmail(), Password), CancellationToken);
+        var wrongPassword = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, "wrong-horse"), _cancellationToken);
+        var unknownEmail = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(UniqueEmail(), _password), _cancellationToken);
 
         foreach (var response in new[] { wrongPassword, unknownEmail })
         {
             Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
-            var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(CancellationToken);
+            var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>(_cancellationToken);
             Assert.Equal(SessionEndpoints.InvalidCredentialsMessage, problem!.Detail);
         }
     }
@@ -103,10 +103,10 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
     {
         using var client = factory.CreateClient();
 
-        var response = await client.PostAsJsonAsync("/api/sessions", new LogInRequest("", ""), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/sessions", new LogInRequest("", ""), _cancellationToken);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(CancellationToken);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(_cancellationToken);
         Assert.Equal(["Email is required."], problem!.Errors["email"]);
         Assert.Equal(["Password is required."], problem.Errors["password"]);
     }
@@ -146,7 +146,7 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
         var response = await GetCurrentUserAsync(client, token);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Empty(await response.Content.ReadAsStringAsync(CancellationToken));
+        Assert.Empty(await response.Content.ReadAsStringAsync(_cancellationToken));
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
     private static async Task<string> RegisterAsync(HttpClient client)
     {
         var email = UniqueEmail();
-        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, Password), CancellationToken);
+        var response = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, _password), _cancellationToken);
         response.EnsureSuccessStatusCode();
         return email;
     }
@@ -186,7 +186,7 @@ public sealed class IdentityEndpointsTests(IdentityApiFactory factory) : IClassF
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        return await client.SendAsync(request, CancellationToken);
+        return await client.SendAsync(request, _cancellationToken);
     }
 
     private JwtOptions JwtOptions() => factory.Services.GetRequiredService<IOptions<JwtOptions>>().Value;

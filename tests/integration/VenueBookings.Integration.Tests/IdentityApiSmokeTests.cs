@@ -14,12 +14,12 @@ namespace VenueBookings.Integration.Tests;
 [Trait("Category", "Integration")]
 public sealed class IdentityApiSmokeTests(PostgresFixture postgres)
 {
-    private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
+    private static CancellationToken _cancellationToken => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task Register_log_in_and_read_the_current_user_against_the_real_database()
     {
-        await (await postgres.CreateMigratedDbContextAsync(CancellationToken)).DisposeAsync();
+        await (await postgres.CreateMigratedDbContextAsync(_cancellationToken)).DisposeAsync();
         await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");
@@ -29,17 +29,17 @@ public sealed class IdentityApiSmokeTests(PostgresFixture postgres)
         using var client = factory.CreateClient();
         var email = $"smoke-{Guid.NewGuid():N}@venue.test";
 
-        var registered = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, "correct-horse"), CancellationToken);
+        var registered = await client.PostAsJsonAsync("/api/users", new RegisterUserRequest("Ava Collins", email, "correct-horse"), _cancellationToken);
         Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
 
-        var loggedIn = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, "correct-horse"), CancellationToken);
+        var loggedIn = await client.PostAsJsonAsync("/api/sessions", new LogInRequest(email, "correct-horse"), _cancellationToken);
         Assert.Equal(HttpStatusCode.OK, loggedIn.StatusCode);
 
-        var session = await loggedIn.Content.ReadFromJsonAsync<SessionResponse>(CancellationToken);
+        var session = await loggedIn.Content.ReadFromJsonAsync<SessionResponse>(_cancellationToken);
         using var meRequest = new HttpRequestMessage(HttpMethod.Get, UserEndpoints.CurrentUserRoute);
         meRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", session!.Token);
-        var me = await client.SendAsync(meRequest, CancellationToken);
+        var me = await client.SendAsync(meRequest, _cancellationToken);
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
-        Assert.Equal(email, (await me.Content.ReadFromJsonAsync<UserResponse>(CancellationToken))!.Email);
+        Assert.Equal(email, (await me.Content.ReadFromJsonAsync<UserResponse>(_cancellationToken))!.Email);
     }
 }

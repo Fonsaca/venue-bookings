@@ -12,12 +12,12 @@ public sealed class UserAccountServiceTests
 
     public UserAccountServiceTests() => _service = new UserAccountService(_users, _passwordHasher, new FakeTokenIssuer());
 
-    private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
+    private static CancellationToken _cancellationToken => TestContext.Current.CancellationToken;
 
     [Fact]
     public async Task Register_saves_the_user_and_starts_a_session()
     {
-        var result = await _service.RegisterAsync(new RegisterUserRequest("Ava Collins", "ava@venue.test", "correct-horse"), CancellationToken);
+        var result = await _service.RegisterAsync(new RegisterUserRequest("Ava Collins", "ava@venue.test", "correct-horse"), _cancellationToken);
 
         Assert.True(result.Succeeded);
         var saved = Assert.Single(_users.Users);
@@ -30,7 +30,7 @@ public sealed class UserAccountServiceTests
     {
         _users.With(new UserBuilder().WithEmail("ava@venue.test").Build());
 
-        var result = await _service.RegisterAsync(new RegisterUserRequest("Ava Again", " AVA@venue.test", "correct-horse"), CancellationToken);
+        var result = await _service.RegisterAsync(new RegisterUserRequest("Ava Again", " AVA@venue.test", "correct-horse"), _cancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.Equal(["Email already registered."], result.Errors.ToDictionary()["email"]);
@@ -40,7 +40,7 @@ public sealed class UserAccountServiceTests
     [Fact]
     public async Task Register_with_field_errors_saves_nothing()
     {
-        var result = await _service.RegisterAsync(new RegisterUserRequest("", "ava@venue.test", "short"), CancellationToken);
+        var result = await _service.RegisterAsync(new RegisterUserRequest("", "ava@venue.test", "short"), _cancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.False(result.CredentialsRejected);
@@ -54,7 +54,7 @@ public sealed class UserAccountServiceTests
         var user = new UserBuilder().WithEmail("ava@venue.test").WithPassword("correct-horse").Build(_passwordHasher);
         _users.With(user);
 
-        var result = await _service.LogInAsync(new LogInRequest("Ava@Venue.test", "correct-horse"), CancellationToken);
+        var result = await _service.LogInAsync(new LogInRequest("Ava@Venue.test", "correct-horse"), _cancellationToken);
 
         Assert.True(result.Succeeded);
         Assert.Same(user, result.Session.User);
@@ -68,7 +68,7 @@ public sealed class UserAccountServiceTests
     {
         _users.With(new UserBuilder().WithEmail("ava@venue.test").WithPassword("correct-horse").Build(_passwordHasher));
 
-        var result = await _service.LogInAsync(new LogInRequest(email, password), CancellationToken);
+        var result = await _service.LogInAsync(new LogInRequest(email, password), _cancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.True(result.CredentialsRejected);
@@ -78,7 +78,7 @@ public sealed class UserAccountServiceTests
     [Fact]
     public async Task Log_in_with_empty_fields_reports_each_one_as_required()
     {
-        var result = await _service.LogInAsync(new LogInRequest("", null), CancellationToken);
+        var result = await _service.LogInAsync(new LogInRequest("", null), _cancellationToken);
 
         Assert.False(result.Succeeded);
         Assert.False(result.CredentialsRejected);
@@ -92,7 +92,7 @@ public sealed class UserAccountServiceTests
         var user = new UserBuilder().Build();
         _users.With(user);
 
-        Assert.Same(user, await _service.FindByIdAsync(user.Id, CancellationToken));
-        Assert.Null(await _service.FindByIdAsync(Guid.NewGuid(), CancellationToken));
+        Assert.Same(user, await _service.FindByIdAsync(user.Id, _cancellationToken));
+        Assert.Null(await _service.FindByIdAsync(Guid.NewGuid(), _cancellationToken));
     }
 }

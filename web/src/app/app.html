@@ -5,6 +5,23 @@
   </a>
 
   @if (currentUser(); as user) {
+    <nav class="app-header__nav" aria-label="Main">
+      <a
+        routerLink="/bookings"
+        routerLinkActive="app-header__link--active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="app-header__link"
+      >
+        <fa-icon [icon]="bookingsIcon" /> Bookings
+      </a>
+      <a
+        routerLink="/bookings/day"
+        routerLinkActive="app-header__link--active"
+        class="app-header__link"
+      >
+        <fa-icon [icon]="dayViewIcon" /> Day view
+      </a>
+    </nav>
     <div class="app-header__session">
       <span class="app-header__user" data-testid="current-user">{{ user.name }}</span>
       <p-button label="Log out" severity="contrast" size="small" (onClick)="logOut()">

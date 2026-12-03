@@ -1,0 +1,105 @@
+<section class="day-view">
+  <header class="day-view__header">
+    <h1>Day view</h1>
+    <div class="day-view__controls">
+      <label for="day" class="day-view__label">Day</label>
+      <p-datepicker
+        inputId="day"
+        [formControl]="selectedDay"
+        [dateFormat]="pickerDateFormat"
+        [readonlyInput]="true"
+        [showIcon]="true"
+      />
+      <a routerLink="/bookings" class="p-button p-button-outlined p-button-sm">
+        <fa-icon [icon]="icons.list" /> List
+      </a>
+    </div>
+  </header>
+
+  @if (error(); as message) {
+    <p-message severity="error">{{ message }}</p-message>
+  }
+
+  <p class="day-view__hint">
+    @if (isEmpty()) {
+      <span data-testid="empty-day">Nothing is booked on this day.</span>
+    }
+    Click a free spot in a room to start a booking there.
+  </p>
+
+  <nav class="day-view__lane-nav" aria-label="Rooms" data-testid="lane-nav">
+    <p-button
+      [text]="true"
+      [disabled]="lane() === 0"
+      ariaLabel="Previous room"
+      data-testid="previous-lane"
+      (onClick)="showLane(lane() - 1)"
+    >
+      <ng-template #icon><fa-icon [icon]="icons.previous" /></ng-template>
+    </p-button>
+    <span class="day-view__lane-name" aria-live="polite" data-testid="lane-name">
+      {{ laneRoom() }} <small>{{ lane() + 1 }} of {{ rooms().length }}</small>
+    </span>
+    <p-button
+      [text]="true"
+      [disabled]="lane() >= rooms().length - 1"
+      ariaLabel="Next room"
+      data-testid="next-lane"
+      (onClick)="showLane(lane() + 1)"
+    >
+      <ng-template #icon><fa-icon [icon]="icons.next" /></ng-template>
+    </p-button>
+  </nav>
+
+  <div class="day-view__grid">
+    <div class="day-view__hours" [style.height.px]="timelineHeight()">
+      @for (mark of hours(); track mark.hour) {
+        <span class="day-view__hour">{{ mark.time | timeOfDay }}</span>
+      }
+    </div>
+
+    <div class="day-view__lanes" #lanes data-testid="lanes" (scroll)="followLaneScroll()">
+      @for (column of columns(); track column.room.id) {
+        <div class="day-view__column" data-testid="room-column">
+          <h2 class="day-view__room">{{ column.room.name }}</h2>
+          <div
+            class="day-view__timeline"
+            data-testid="timeline"
+            [style.height.px]="timelineHeight()"
+            role="button"
+            tabindex="0"
+            [attr.aria-label]="'New booking in ' + column.room.name"
+            (click)="startBookingAtClick(column.room, $event)"
+            (keydown.enter)="startBookingAtDayStart(column.room)"
+          >
+            @for (block of column.blocks; track block.key) {
+              @if (block.booking; as booking) {
+                <a
+                  class="day-view__block day-view__block--own"
+                  data-testid="own-block"
+                  [routerLink]="['/bookings', booking.id]"
+                  [style.top.px]="topOf(block)"
+                  [style.height.px]="heightOf(block)"
+                >
+                  <strong>{{ booking.eventName }}</strong>
+                  <span>{{ block.start | timeOfDay }} – {{ block.end | timeOfDay }}</span>
+                  <app-booking-status-tag [status]="booking.status" />
+                </a>
+              } @else {
+                <div
+                  class="day-view__block day-view__block--reserved"
+                  data-testid="reserved-block"
+                  [style.top.px]="topOf(block)"
+                  [style.height.px]="heightOf(block)"
+                >
+                  <strong><fa-icon [icon]="icons.reserved" /> Reserved</strong>
+                  <span>{{ block.start | timeOfDay }} – {{ block.end | timeOfDay }}</span>
+                </div>
+              }
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
