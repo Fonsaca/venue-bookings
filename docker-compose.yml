@@ -22,7 +22,7 @@ services:
 
   db-setup:
     build:
-      context: .
+      context: ./backend
       dockerfile: src/VenueBookings.DbSetup/Dockerfile
     environment:
       <<: *database-connection
@@ -32,7 +32,7 @@ services:
 
   identity-api:
     build:
-      context: .
+      context: ./backend
       dockerfile: src/VenueBookings.Identity.Api/Dockerfile
     environment:
       <<: *database-connection
@@ -46,7 +46,7 @@ services:
 
   bookings-api:
     build:
-      context: .
+      context: ./backend
       dockerfile: src/VenueBookings.Bookings.Api/Dockerfile
     environment:
       <<: *database-connection

@@ -23,8 +23,8 @@ echo ".env is ready (git-ignored)."
 
 connection_string="Host=localhost;Port=${POSTGRES_PORT};Database=venue_bookings;Username=venue_bookings;Password=${POSTGRES_PASSWORD}"
 for api in VenueBookings.Identity.Api VenueBookings.Bookings.Api; do
-  dotnet user-secrets set "Jwt:SigningKey" "$JWT_SIGNING_KEY" --project "src/$api" > /dev/null
-  dotnet user-secrets set "ConnectionStrings:VenueBookings" "$connection_string" --project "src/$api" > /dev/null
+  dotnet user-secrets set "Jwt:SigningKey" "$JWT_SIGNING_KEY" --project "backend/src/$api" > /dev/null
+  dotnet user-secrets set "ConnectionStrings:VenueBookings" "$connection_string" --project "backend/src/$api" > /dev/null
 done
-dotnet user-secrets set "ConnectionStrings:VenueBookings" "$connection_string" --project src/VenueBookings.DbSetup > /dev/null
+dotnet user-secrets set "ConnectionStrings:VenueBookings" "$connection_string" --project backend/src/VenueBookings.DbSetup > /dev/null
 echo "User-secrets set for both APIs and DbSetup."
